@@ -1,9 +1,21 @@
 package memory
 
-type Memory struct {
+import (
+	"sync"
+)
+
+type Value struct {
+	Type string
+	Data interface{}
 }
 
-func (mem *Memory) Get()    {}
-func (mem *Memory) Put()    {}
-func (mem *Memory) Update() {}
-func (mem *Memory) Delete() {}
+type Memory struct {
+	mu sync.RWMutex
+	kv map[string]Value
+}
+
+func (mem *Memory) Set(key string, value Value) {
+	mem.mu.Lock()
+	defer mem.mu.Unlock()
+	mem.kv[key] = value
+}
